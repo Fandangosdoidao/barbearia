@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BarberPrime — Barbearia premium com cortes artesanais, barba esculpida e tratamentos masculinos em São Paulo." />
+  <title>BarberPrime | Barbearia Premium</title>
+
+  <!-- Google Fonts: Oswald + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       RESET & CUSTOM PROPERTIES
+    ============================================================ */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --gold:        #c9a84c;
+      --gold-light:  #e8c76b;
+      --dark:        #0d0d0d;
+      --dark-2:      #1a1a1a;
+      --dark-3:      #252525;
+      --white:       #ffffff;
+      --gray:        #888888;
+      --gray-light:  #cccccc;
+
+      --font-heading: 'Oswald', sans-serif;
+      --font-body:    'Inter', sans-serif;
+
+      --transition: 0.3s ease;
+      --radius:     8px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--dark);
+      color: var(--white);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    img   { display: block; width: 100%; }
+    a     { text-decoration: none; color: inherit; }
+
+    /* ============================================================
+       SCROLL-TRIGGERED ANIMATION CLASSES
+       Applied via IntersectionObserver — add .visible to reveal
+    ============================================================ */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-in.visible  { opacity: 1; transform: translateY(0); }
+
+    .fade-left {
+      opacity: 0;
+      transform: translateX(-50px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-left.visible { opacity: 1; transform: translateX(0); }
+
+    .fade-right {
+      opacity: 0;
+      transform: translateX(50px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-right.visible { opacity: 1; transform: translateX(0); }
+
+    /* ============================================================
+       LAYOUT HELPERS
+    ============================================================ */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    section { padding: 5rem 1.5rem; }
+
+    .section-tag {
+      font-family: var(--font-heading);
+      font-size: 0.75rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 700;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    .section-line {
+      width: 50px;
+      height: 3px;
+      background: var(--gold);
+      margin: 1.25rem 0;
+    }
+
+    /* ============================================================
+       NAVBAR
+    ============================================================ */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      z-index: 1000;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(13, 13, 13, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+      transition: background var(--transition);
+    }
+
+    /* Solid background when scrolled */
+    .navbar.scrolled { background: rgba(13, 13, 13, 0.97); }
+
+    .nav-logo {
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--gold);
+    }
+    .nav-logo span { color: var(--white); }
+
+    /* Desktop nav links — hidden on mobile */
+    .nav-links {
+      display: none;
+      list-style: none;
+      gap: 2rem;
+    }
+    .nav-links a {
+      font-family: var(--font-heading);
+      font-size: 0.9rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gray-light);
+      transition: color var(--transition);
+    }
+    .nav-links a:hover { color: var(--gold); }
+
+    .nav-cta {
+      font-family: var(--font-heading);
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 0.55rem 1.4rem;
+      background: var(--gold);
+      color: var(--dark);
+      border-radius: var(--radius);
+      font-weight: 600;
+      transition: background var(--transition), transform var(--transition);
+    }
+    .nav-cta:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+    /* Hamburger icon */
+    .hamburger {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--white);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    /* Mobile dropdown menu */
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      gap: 1rem;
+      position: absolute;
+      top: 100%; left: 0;
+      width: 100%;
+      background: var(--dark-2);
+      padding: 1.5rem;
+      border-bottom: 2px solid var(--gold);
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gray-light);
+      transition: color var(--transition);
+    }
+    .mobile-menu a:hover { color: var(--gold); }
+
+    /* ============================================================
+       HERO
+    ============================================================ */
+    .hero {
+      position: relative;
+      height: 100dvh;
+      min-height: 600px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hero-bg { position: absolute; inset: 0; }
+    .hero-bg img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.6)  0%,
+        rgba(0,0,0,0.35) 50%,
+        rgba(13,13,13,0.95) 100%
+      );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 0 1.5rem;
+      max-width: 800px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-family: var(--font-heading);
+      font-size: 0.8rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 0.35rem 1rem;
+      border-radius: 4px;
+      margin-bottom: 1.5rem;
+      animation: fadeDown 0.8s ease both;
+    }
+
+    .hero-title {
+      font-family: var(--font-heading);
+      font-size: clamp(2.8rem, 10vw, 5.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      animation: fadeDown 0.8s 0.15s ease both;
+    }
+    .hero-title .highlight { color: var(--gold); display: block; }
+
+    .hero-desc {
+      font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+      color: var(--gray-light);
+      max-width: 480px;
+      margin: 1.5rem auto 2.5rem;
+      animation: fadeDown 0.8s 0.3s ease both;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeDown 0.8s 0.45s ease both;
+    }
+
+    /* Reusable button styles */
+    .btn-primary {
+      font-family: var(--font-heading);
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 0.85rem 2rem;
+      background: var(--gold);
+      color: var(--dark);
+      border-radius: var(--radius);
+      font-weight: 600;
+      transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+    .btn-primary:hover {
+      background: var(--gold-light);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(201,168,76,0.35);
+    }
+
+    .btn-secondary {
+      font-family: var(--font-heading);
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 0.85rem 2rem;
+      background: transparent;
+      color: var(--white);
+      border: 2px solid rgba(255,255,255,0.4);
+      border-radius: var(--radius);
+      font-weight: 600;
+      transition: border-color var(--transition), color var(--transition), transform var(--transition);
+    }
+    .btn-secondary:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-3px);
+    }
+
+    /* Animated scroll hint */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      animation: bounce 2s infinite;
+    }
+    .scroll-indicator span {
+      font-family: var(--font-heading);
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+    .scroll-indicator .arrow {
+      width: 18px; height: 18px;
+      border-right: 2px solid var(--gold);
+      border-bottom: 2px solid var(--gold);
+      transform: rotate(45deg);
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%       { transform: translateX(-50%) translateY(8px); }
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       STATS BAR
+    ============================================================ */
+    .stats-bar {
+      background: var(--dark-2);
+      border-top: 1px solid rgba(201,168,76,0.1);
+      border-bottom: 1px solid rgba(201,168,76,0.1);
+      padding: 2.5rem 1.5rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-family: var(--font-heading);
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--gray);
+      letter-spacing: 1px;
+      margin-top: 0.4rem;
+    }
+
+    /* ============================================================
+       SERVICES
+    ============================================================ */
+    .services { background: var(--dark); }
+
+    .services-header { text-align: center; margin-bottom: 3.5rem; }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    /* Card with hover lift + gold border reveal */
+    .service-card {
+      background: var(--dark-2);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+      cursor: pointer;
+    }
+    .service-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--gold);
+      box-shadow: 0 16px 40px rgba(201,168,76,0.15);
+    }
+    .service-card:hover .service-img img { transform: scale(1.08); }
+
+    .service-img { height: 220px; overflow: hidden; }
+    .service-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .service-body { padding: 1.5rem; }
+
+    .service-name {
+      font-family: var(--font-heading);
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .service-desc {
+      font-size: 0.88rem;
+      color: var(--gray);
+      line-height: 1.7;
+      margin-bottom: 1.25rem;
+    }
+
+    .service-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .service-price {
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .service-duration {
+      font-size: 0.8rem;
+      color: var(--gray);
+    }
+
+    /* ============================================================
+       ABOUT
+    ============================================================ */
+    .about { background: var(--dark-2); }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .about-image {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      height: 380px;
+    }
+    .about-image img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+
+    /* "12 anos" floating badge */
+    .about-badge {
+      position: absolute;
+      bottom: 1.5rem; right: 1.5rem;
+      background: var(--gold);
+      color: var(--dark);
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      text-align: center;
+      font-family: var(--font-heading);
+    }
+    .about-badge .years { font-size: 2.2rem; font-weight: 700; line-height: 1; }
+    .about-badge .exp  { font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase; }
+
+    .about-text p {
+      color: var(--gray-light);
+      font-size: 0.95rem;
+      line-height: 1.8;
+      margin-bottom: 1.25rem;
+    }
+
+    .about-features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-top: 2rem;
+    }
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.88rem;
+      color: var(--gray-light);
+    }
+    .feature-item::before {
+      content: '';
+      width: 8px; height: 8px;
+      background: var(--gold);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       GALLERY
+    ============================================================ */
+    .gallery { background: var(--dark); }
+
+    .gallery-header { text-align: center; margin-bottom: 3rem; }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    .gallery-item {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+    }
+    /* First item spans full width on mobile */
+    .gallery-item:first-child {
+      grid-column: 1 / -1;
+      aspect-ratio: 16 / 9;
+    }
+
+    .gallery-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .gallery-item:hover img { transform: scale(1.07); }
+
+    /* Dark overlay appears on hover */
+    .gallery-item::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .gallery-item:hover::after { opacity: 1; }
+
+    /* ============================================================
+       TESTIMONIALS
+    ============================================================ */
+    .testimonials { background: var(--dark-2); }
+
+    .testimonials-header { text-align: center; margin-bottom: 3rem; }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .testimonial-card {
+      background: var(--dark-3);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 1.75rem;
+    }
+
+    .stars { color: var(--gold); font-size: 1rem; letter-spacing: 2px; margin-bottom: 1rem; }
+
+    .testimonial-text {
+      font-size: 0.92rem;
+      color: var(--gray-light);
+      line-height: 1.8;
+      font-style: italic;
+      margin-bottom: 1.25rem;
+    }
+
+    .testimonial-author { display: flex; align-items: center; gap: 0.75rem; }
+
+    .author-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      flex-shrink: 0;
+    }
+    .author-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .author-name {
+      font-family: var(--font-heading);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .author-role { font-size: 0.78rem; color: var(--gray); }
+
+    /* ============================================================
+       CTA SECTION
+    ============================================================ */
+    .cta-section {
+      background: linear-gradient(135deg, var(--dark-2) 0%, var(--dark-3) 100%);
+      border-top: 1px solid rgba(201,168,76,0.15);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+      text-align: center;
+    }
+
+    .cta-section p {
+      color: var(--gray);
+      font-size: 0.95rem;
+      max-width: 480px;
+      margin: 1rem auto 2.5rem;
+    }
+
+    .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    .btn-whatsapp {
+      font-family: var(--font-heading);
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 0.9rem 2rem;
+      background: #25D366;
+      color: var(--white);
+      border-radius: var(--radius);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+    .btn-whatsapp:hover {
+      background: #1da851;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(37,211,102,0.3);
+    }
+    .btn-whatsapp svg { width: 20px; height: 20px; fill: white; flex-shrink: 0; }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    .footer {
+      background: var(--dark-2);
+      padding: 3rem 1.5rem 1.5rem;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      max-width: 1200px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .footer-brand .nav-logo { display: block; font-size: 1.6rem; margin-bottom: 1rem; }
+    .footer-brand p { font-size: 0.88rem; color: var(--gray); line-height: 1.7; }
+
+    .footer-title {
+      font-family: var(--font-heading);
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.25rem;
+    }
+
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+    .footer-links a { font-size: 0.88rem; color: var(--gray); transition: color var(--transition); }
+    .footer-links a:hover { color: var(--gold); }
+
+    .footer-contact-item { font-size: 0.88rem; color: var(--gray); margin-bottom: 0.6rem; }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 1.5rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--gray);
+    }
+
+    /* ============================================================
+       FLOATING WHATSAPP BUTTON — always visible
+    ============================================================ */
+    .whatsapp-float {
+      position: fixed;
+      bottom: 2rem; right: 1.5rem;
+      z-index: 999;
+      width: 58px; height: 58px;
+      background: #25D366;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(37,211,102,0.5);
+      transition: transform var(--transition), box-shadow var(--transition);
+      animation: pulse-green 2.5s infinite;
+    }
+    .whatsapp-float:hover {
+      transform: scale(1.12);
+      box-shadow: 0 6px 28px rgba(37,211,102,0.7);
+      animation: none;
+    }
+    .whatsapp-float svg { width: 30px; height: 30px; fill: white; }
+
+    @keyframes pulse-green {
+      0%, 100% { box-shadow: 0 4px 20px rgba(37,211,102,0.5); }
+      50%       { box-shadow: 0 4px 30px rgba(37,211,102,0.85), 0 0 0 8px rgba(37,211,102,0.12); }
+    }
+
+    /* ============================================================
+       RESPONSIVE — TABLET  (>= 640px)
+    ============================================================ */
+    @media (min-width: 640px) {
+      .stats-grid         { grid-template-columns: repeat(4, 1fr); }
+      .services-grid      { grid-template-columns: repeat(2, 1fr); }
+      .gallery-grid       { grid-template-columns: repeat(3, 1fr); }
+      .gallery-item:first-child { grid-column: 1 / span 2; aspect-ratio: 4/3; }
+      .testimonials-grid  { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid        { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ============================================================
+       RESPONSIVE — DESKTOP  (>= 1024px)
+    ============================================================ */
+    @media (min-width: 1024px) {
+      .navbar       { padding: 1.2rem 3rem; }
+      .nav-links    { display: flex; }
+      .hamburger    { display: none; }
+
+      section       { padding: 7rem 3rem; }
+      .stats-bar    { padding: 3rem; }
+
+      .services-grid { grid-template-columns: repeat(3, 1fr); }
+
+      .about-grid   { grid-template-columns: 1fr 1fr; gap: 5rem; }
+      .about-image  { height: 500px; }
+
+      /* Gallery: 4-col bento layout */
+      .gallery-grid {
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: auto auto;
+      }
+      .gallery-item:first-child {
+        grid-column: 1 / 3;
+        grid-row: 1 / 3;
+        aspect-ratio: unset;
+        height: 420px;
+      }
+
+      .testimonials-grid { grid-template-columns: repeat(3, 1fr); }
+      .footer-grid       { grid-template-columns: 2fr 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       NAVBAR
+  ============================================================ -->
+  <header class="navbar" id="navbar">
+    <a href="#home" class="nav-logo">BARBER<span>PRIME</span></a>
+
+    <!-- Desktop links -->
+    <nav>
+      <ul class="nav-links">
+        <li><a href="#services">Serviços</a></li>
+        <li><a href="#about">Sobre</a></li>
+        <li><a href="#gallery">Galeria</a></li>
+        <li><a href="#testimonials">Depoimentos</a></li>
+      </ul>
+    </nav>
+
+    <a href="https://wa.me/5511999999999" target="_blank" rel="noopener" class="nav-cta">Agendar</a>
+
+    <!-- Hamburger — mobile only -->
+    <div class="hamburger" id="hamburger" aria-label="Abrir menu" role="button" tabindex="0">
+      <span></span><span></span><span></span>
+    </div>
+
+    <!-- Mobile dropdown -->
+    <nav class="mobile-menu" id="mobile-menu" aria-hidden="true">
+      <a href="#services"     class="mobile-link">Serviços</a>
+      <a href="#about"        class="mobile-link">Sobre</a>
+      <a href="#gallery"      class="mobile-link">Galeria</a>
+      <a href="#testimonials" class="mobile-link">Depoimentos</a>
+      <a href="https://wa.me/5511999999999" target="_blank" rel="noopener" style="color:var(--gold)">Agendar agora</a>
+    </nav>
+  </header>
+
+  <!-- ============================================================
+       HERO
+  ============================================================ -->
+  <section class="hero" id="home">
+    <div class="hero-bg">
+      <img
+        src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1800&q=80"
+        alt="Interior da barbearia BarberPrime"
+        loading="eager"
+      />
+    </div>
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+      <span class="hero-tag">Estilo &bull; Precisão &bull; Tradição</span>
+      <h1 class="hero-title">
+        Sua melhor
+        <span class="highlight">versão</span>
+        começa aqui
+      </h1>
+      <p class="hero-desc">
+        Cortes artesanais, barbas esculpidas e tratamentos premium —
+        porque você merece o melhor.
+      </p>
+      <div class="hero-buttons">
+        <a href="https://wa.me/5511999999999" target="_blank" rel="noopener" class="btn-primary">Agendar agora</a>
+        <a href="#services" class="btn-secondary">Ver serviços</a>
+      </div>
+    </div>
+
+    <div class="scroll-indicator" aria-hidden="true">
+      <span>Scroll</span>
+      <div class="arrow"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STATS BAR
+  ============================================================ -->
+  <div class="stats-bar">
+    <div class="stats-grid">
+      <div class="fade-in">
+        <div class="stat-number">12+</div>
+        <div class="stat-label">Anos de experiência</div>
+      </div>
+      <div class="fade-in">
+        <div class="stat-number">8k+</div>
+        <div class="stat-label">Clientes satisfeitos</div>
+      </div>
+      <div class="fade-in">
+        <div class="stat-number">6</div>
+        <div class="stat-label">Barbeiros especialistas</div>
+      </div>
+      <div class="fade-in">
+        <div class="stat-number">4.9</div>
+        <div class="stat-label">Avaliação média</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SERVICES
+  ============================================================ -->
+  <section class="services" id="services">
+    <div class="container">
+      <div class="services-header fade-in">
+        <p class="section-tag">O que oferecemos</p>
+        <h2 class="section-title">Nossos Serviços</h2>
+        <div class="section-line" style="margin:1.25rem auto"></div>
+      </div>
+
+      <div class="services-grid">
+
+        <article class="service-card fade-in">
+          <div class="service-img">
+            <img src="https://images.unsplash.com/photo-1599351431613-18ef1fdd27e1?w=700&q=80" alt="Corte clássico" loading="lazy" />
+          </div>
+          <div class="service-body">
+            <h3 class="service-name">Corte Clássico</h3>
+            <p class="service-desc">Corte preciso com tesoura ou máquina, lavagem e finalização com produtos premium.</p>
+            <div class="service-footer">
+              <span class="service-price">R$ 55</span>
+              <span class="service-duration">⏱ 45 min</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="service-card fade-in">
+          <div class="service-img">
+            <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=700&q=80" alt="Barba completa" loading="lazy" />
+          </div>
+          <div class="service-body">
+            <h3 class="service-name">Barba Completa</h3>
+            <p class="service-desc">Modelagem com navalha, toalha quente e hidratação com óleos especiais de barba.</p>
+            <div class="service-footer">
+              <span class="service-price">R$ 45</span>
+              <span class="service-duration">⏱ 40 min</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="service-card fade-in">
+          <div class="service-img">
+            <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=700&q=80" alt="Combo premium" loading="lazy" />
+          </div>
+          <div class="service-body">
+            <h3 class="service-name">Combo Premium</h3>
+            <p class="service-desc">Corte + barba completa + sobrancelha + hidratação facial. O pacote completo.</p>
+            <div class="service-footer">
+              <span class="service-price">R$ 90</span>
+              <span class="service-duration">⏱ 90 min</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="service-card fade-in">
+          <div class="service-img">
+            <img src="https://images.unsplash.com/photo-1634449571010-02389ed0f9b0?w=700&q=80" alt="Hidratação capilar" loading="lazy" />
+          </div>
+          <div class="service-body">
+            <h3 class="service-name">Hidratação Capilar</h3>
+            <p class="service-desc">Tratamento profundo com máscaras nutritivas para revitalizar o couro cabeludo.</p>
+            <div class="service-footer">
+              <span class="service-price">R$ 65</span>
+              <span class="service-duration">⏱ 50 min</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="service-card fade-in">
+          <div class="service-img">
+            <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=700&q=80" alt="Relaxamento facial" loading="lazy" />
+          </div>
+          <div class="service-body">
+            <h3 class="service-name">Relaxamento Facial</h3>
+            <p class="service-desc">Massagem + limpeza de pele + argila desintoxicante. Experiência completa de bem-estar.</p>
+            <div class="service-footer">
+              <span class="service-price">R$ 80</span>
+              <span class="service-duration">⏱ 60 min</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="service-card fade-in">
+          <div class="service-img">
+            <img src="https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=700&q=80" alt="Coloração" loading="lazy" />
+          </div>
+          <div class="service-body">
+            <h3 class="service-name">Coloração</h3>
+            <p class="service-desc">Pigmentação, grisalho disfarçado ou luzes — transforme seu visual com técnica profissional.</p>
+            <div class="service-footer">
+              <span class="service-price">R$ 120</span>
+              <span class="service-duration">⏱ 75 min</span>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ABOUT
+  ============================================================ -->
+  <section class="about" id="about">
+    <div class="container">
+      <div class="about-grid">
+
+        <div class="about-image fade-left">
+          <img src="https://images.unsplash.com/photo-1512690459411-b9245aed614b?w=900&q=80" alt="Barbeiro trabalhando com precisão" loading="lazy" />
+          <div class="about-badge">
+            <div class="years">12</div>
+            <div class="exp">Anos de<br>experiência</div>
+          </div>
+        </div>
+
+        <div class="about-text fade-right">
+          <p class="section-tag">Quem somos</p>
+          <h2 class="section-title">Uma barbearia feita para homens de estilo</h2>
+          <div class="section-line"></div>
+          <p>
+            Fundada em 2012, a BarberPrime nasceu da paixão pelo artesanato do barbeiro clássico aliado
+            às técnicas modernas. Cada detalhe do nosso espaço foi pensado para oferecer uma experiência única.
+          </p>
+          <p>
+            Nossos barbeiros são treinados nos maiores centros de formação do Brasil e passam por atualização
+            constante. Usamos apenas produtos de primeira linha, selecionados com critério para garantir resultado
+            e cuidado com a sua pele e cabelo.
+          </p>
+
+          <div class="about-features">
+            <div class="feature-item">Produtos premium</div>
+            <div class="feature-item">Ambiente exclusivo</div>
+            <div class="feature-item">Barbeiros certificados</div>
+            <div class="feature-item">Agendamento online</div>
+            <div class="feature-item">Wi-Fi grátis</div>
+            <div class="feature-item">Drinks cortesia</div>
+          </div>
+
+          <div style="margin-top:2.5rem">
+            <a href="#services" class="btn-primary">Ver serviços</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       GALLERY
+  ============================================================ -->
+  <section class="gallery" id="gallery">
+    <div class="container">
+      <div class="gallery-header fade-in">
+        <p class="section-tag">Nosso trabalho</p>
+        <h2 class="section-title">Galeria</h2>
+        <div class="section-line" style="margin:1.25rem auto"></div>
+      </div>
+
+      <div class="gallery-grid">
+        <div class="gallery-item fade-in">
+          <img src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=1200&q=80" alt="Ambiente da barbearia" loading="lazy" />
+        </div>
+        <div class="gallery-item fade-in">
+          <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&q=80" alt="Corte masculino" loading="lazy" />
+        </div>
+        <div class="gallery-item fade-in">
+          <img src="https://images.unsplash.com/photo-1593702287624-a9ae7b4f1c6d?w=600&q=80" alt="Barba esculpida" loading="lazy" />
+        </div>
+        <div class="gallery-item fade-in">
+          <img src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=600&q=80" alt="Acabamento preciso" loading="lazy" />
+        </div>
+        <div class="gallery-item fade-in">
+          <img src="https://images.unsplash.com/photo-1596728325488-58c87691e9af?w=600&q=80" alt="Produtos de barbearia" loading="lazy" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       TESTIMONIALS
+  ============================================================ -->
+  <section class="testimonials" id="testimonials">
+    <div class="container">
+      <div class="testimonials-header fade-in">
+        <p class="section-tag">O que dizem</p>
+        <h2 class="section-title">Depoimentos</h2>
+        <div class="section-line" style="margin:1.25rem auto"></div>
+      </div>
+
+      <div class="testimonials-grid">
+
+        <div class="testimonial-card fade-in">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"Melhor barbearia que já fui. O atendimento é impecável e o resultado do corte é sempre perfeito. Já indiquei pra todos os amigos."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80" alt="Rafael M." loading="lazy" />
+            </div>
+            <div>
+              <div class="author-name">Rafael M.</div>
+              <div class="author-role">Cliente há 3 anos</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card fade-in">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"O combo premium é outro nível. Saí renovado. O ambiente é top, tudo muito bem cuidado. Vale cada centavo investido."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">
+              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80" alt="Lucas F." loading="lazy" />
+            </div>
+            <div>
+              <div class="author-name">Lucas F.</div>
+              <div class="author-role">Cliente há 1 ano</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card fade-in">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"Profissionalismo absurdo. Pontualidade, atenção aos detalhes e um resultado que durou semanas. Não troco por nada."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">
+              <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&q=80" alt="Bruno A." loading="lazy" />
+            </div>
+            <div>
+              <div class="author-name">Bruno A.</div>
+              <div class="author-role">Cliente há 2 anos</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CTA / CONTACT
+  ============================================================ -->
+  <section class="cta-section">
+    <div class="container fade-in">
+      <p class="section-tag">Pronto para mudar?</p>
+      <h2 class="section-title">Agende sua visita hoje</h2>
+      <p>Entre em contato pelo WhatsApp e garanta seu horário. Atendemos de segunda a sábado, das 9h às 20h.</p>
+      <div class="cta-buttons">
+        <a href="https://wa.me/5511999999999" target="_blank" rel="noopener" class="btn-whatsapp">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+          </svg>
+          Agendar pelo WhatsApp
+        </a>
+        <a href="tel:+5511999999999" class="btn-secondary">Ligar agora</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer class="footer">
+    <div class="footer-grid">
+
+      <div class="footer-brand">
+        <span class="nav-logo">BARBER<span style="color:var(--white)">PRIME</span></span>
+        <p>Tradição e modernidade em cada corte. Venha nos visitar e experimente o melhor em cuidados masculinos.</p>
+      </div>
+
+      <div>
+        <h4 class="footer-title">Links</h4>
+        <ul class="footer-links">
+          <li><a href="#home">Início</a></li>
+          <li><a href="#services">Serviços</a></li>
+          <li><a href="#about">Sobre</a></li>
+          <li><a href="#gallery">Galeria</a></li>
+          <li><a href="#testimonials">Depoimentos</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-title">Contato</h4>
+        <p class="footer-contact-item">📍 Rua das Flores, 123<br>São Paulo – SP</p>
+        <p class="footer-contact-item">📞 (11) 99999-9999</p>
+        <p class="footer-contact-item">🕐 Seg–Sáb: 9h às 20h</p>
+        <p class="footer-contact-item">✉️ contato@barberprime.com.br</p>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2024 BarberPrime. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       FLOATING WHATSAPP — always visible
+  ============================================================ -->
+  <a
+    href="https://wa.me/5511999999999"
+    target="_blank"
+    rel="noopener"
+    class="whatsapp-float"
+    aria-label="Falar no WhatsApp"
+    title="Agendar pelo WhatsApp"
+  >
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+    </svg>
+  </a>
+
+  <!-- ============================================================
+       JAVASCRIPT
+  ============================================================ -->
+  <script>
+    /* ----- Navbar: add solid bg when user scrolls ----- */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    }, { passive: true });
+
+    /* ----- Hamburger toggle ----- */
+    const hamburger  = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    function toggleMenu() {
+      const isOpen = mobileMenu.classList.toggle('open');
+      hamburger.classList.toggle('open', isOpen);
+      mobileMenu.setAttribute('aria-hidden', String(!isOpen));
+    }
+
+    hamburger.addEventListener('click', toggleMenu);
+    hamburger.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') toggleMenu(); });
+
+    /* Close mobile menu when any link inside it is tapped */
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.remove('open');
+        hamburger.classList.remove('open');
+        mobileMenu.setAttribute('aria-hidden', 'true');
+      });
+    });
+
+    /* ----- Scroll animations via IntersectionObserver ----- */
+    const animatedEls = document.querySelectorAll('.fade-in, .fade-left, .fade-right');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+
+        /* Stagger siblings so cards reveal one after another */
+        const siblings = Array.from(
+          entry.target.parentElement.querySelectorAll('.fade-in, .fade-left, .fade-right')
+        );
+        const index = siblings.indexOf(entry.target);
+        const delay = index * 80; /* ms between each sibling */
+
+        setTimeout(() => entry.target.classList.add('visible'), delay);
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12 });
+
+    animatedEls.forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
